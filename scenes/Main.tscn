@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/missile_pc_controller.gd" id="1_ctrl"]
 [ext_resource type="Script" path="res://scripts/pc_chase_camera.gd" id="2_cam"]
@@ -6,12 +6,16 @@
 [ext_resource type="Script" path="res://scripts/game_manager.gd" id="4_gm"]
 [ext_resource type="Script" path="res://scripts/target_indicator.gd" id="5_ind"]
 [ext_resource type="Script" path="res://scripts/quality_manager.gd" id="6_q"]
+[ext_resource type="Script" path="res://scripts/cloud_layer.gd" id="7_cloud"]
 
-[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
-sky_top_color = Color(0.25, 0.46, 0.78, 1)
-sky_horizon_color = Color(0.68, 0.74, 0.82, 1)
-ground_bottom_color = Color(0.12, 0.12, 0.14, 1)
-ground_horizon_color = Color(0.68, 0.74, 0.82, 1)
+[sub_resource type="PhysicalSkyMaterial" id="sky_mat"]
+rayleigh = 2.2
+mie_coefficient = 0.006
+mie_eccentricity = 0.75
+mie_directional_size = 0.75
+ground_bottom_color = Color(0.12, 0.14, 0.1, 1)
+ground_horizon_color = Color(0.76, 0.73, 0.64, 1)
+sky_horizon_color = Color(0.74, 0.8, 0.87, 1)
 
 [sub_resource type="Sky" id="sky"]
 sky_material = SubResource("sky_mat")
@@ -59,6 +63,9 @@ light_energy = 1.4
 shadow_enabled = true
 directional_shadow_mode = 1
 directional_shadow_max_distance = 300.0
+
+[node name="CloudLayer" type="MeshInstance3D" parent="."]
+script = ExtResource("7_cloud")
 
 [node name="Ocean" type="MeshInstance3D" parent="."]
 cast_shadow = 0

@@ -46,7 +46,6 @@ var _dist_timer := 0.0
 
 
 func _ready() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	randomize()
 	_player = get_node_or_null(player_path) as MissileController
 	_launch = get_node_or_null(launch_manager_path) as LaunchManager

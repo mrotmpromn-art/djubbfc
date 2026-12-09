@@ -25,10 +25,13 @@ const FIRE_FX := "res://assets/fx/exhaust_fire.tscn"
 @export var max_speed: float = 140.0
 @export var boost_speed: float = 210.0
 @export var acceleration: float = 60.0
+@export var map_radius: float = 1200.0
+@export var max_altitude: float = 450.0
+@export var min_altitude: float = -60.0
+@export_range(0.0, 0.5) var mouse_deadzone: float = 0.06
 @export var pitch_speed: float = 1.9
 @export var yaw_speed: float = 1.5
 @export var roll_speed: float = 3.4
-@export var mouse_sensitivity: float = 0.0035
 @export var fuel_max: float = 100.0
 @export var fuel_burn: float = 4.5
 @export var boost_fuel_burn: float = 13.0
@@ -50,7 +53,6 @@ var _visual: Node3D
 var _nozzle: Node3D
 var _smoke: GPUParticles3D
 var _fire: GPUParticles3D
-var _mouse_steer := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -117,11 +119,19 @@ func take_damage(amount: float) -> void:
 	damaged.emit(amount)
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		_mouse_steer += (event as InputEventMouseMotion).relative * mouse_sensitivity
+func _mouse_steer_input() -> Vector2:
+	# Управление мышью: смещение курсора от центра экрана задаёт тангаж/рысканье
+	var vp := get_viewport()
+	if vp == null:
+		return Vector2.ZERO
+	var size := vp.get_visible_rect().size
+	if size.x <= 0.0 or size.y <= 0.0:
+		return Vector2.ZERO
+	var offset := (vp.get_mouse_position() - size * 0.5) / (size * 0.5)
+	offset = offset.clamp(Vector2.ONE * -1.0, Vector2.ONE)
+	if offset.length() < mouse_deadzone:
+		return Vector2.ZERO
+	return Vector2(-offset.x, -offset.y)
 
 
 func _physics_process(delta: float) -> void:
@@ -132,9 +142,9 @@ func _physics_process(delta: float) -> void:
 	if is_underwater != was_underwater and velocity.length() > 30.0:
 		damaged.emit(1.5)
 
-	var pitch_in := clampf(Input.get_axis("move_down", "move_up") + _mouse_steer.y, -1.0, 1.0)
-	var yaw_in := clampf(Input.get_axis("move_right", "move_left") + _mouse_steer.x, -1.0, 1.0)
-	_mouse_steer = Vector2.ZERO
+	var mouse := _mouse_steer_input()
+	var pitch_in := clampf(Input.get_axis("move_down", "move_up") + mouse.y, -1.0, 1.0)
+	var yaw_in := clampf(Input.get_axis("move_right", "move_left") + mouse.x, -1.0, 1.0)
 
 	is_boosting = Input.is_action_pressed("boost") and fuel > 0.0 and not is_ballistic
 	var control := 1.0
@@ -156,6 +166,7 @@ func _physics_process(delta: float) -> void:
 
 	_update_fx()
 	move_and_slide()
+	_clamp_to_map()
 	speed_changed.emit(velocity.length() * 3.6)
 
 	if get_slide_collision_count() > 0 and velocity.length() > 8.0:
@@ -201,6 +212,29 @@ func _ballistic_step(delta: float) -> void:
 	current_speed = maxf(current_speed - air_drag * delta, 0.0)
 	velocity = forward * current_speed
 	velocity.y -= gravity * 0.4 * delta
+
+
+func _clamp_to_map() -> void:
+	# Невидимая граница карты: цилиндр по горизонтали + потолок и дно
+	var p := global_position
+	var flat := Vector2(p.x, p.z)
+	if flat.length() > map_radius:
+		flat = flat.normalized() * map_radius
+		var outward := Vector3(flat.x, 0.0, flat.y).normalized()
+		var v_out := velocity.dot(outward)
+		if v_out > 0.0:
+			velocity -= outward * v_out
+		p.x = flat.x
+		p.z = flat.y
+	if p.y > max_altitude:
+		p.y = max_altitude
+		if velocity.y > 0.0:
+			velocity.y = 0.0
+	elif p.y < min_altitude:
+		p.y = min_altitude
+		if velocity.y < 0.0:
+			velocity.y = 0.0
+	global_position = p
 
 
 func _update_fx() -> void:
