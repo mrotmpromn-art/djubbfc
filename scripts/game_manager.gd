@@ -24,6 +24,7 @@ const MAX_UPGRADE_LEVEL := 5
 @export var speed_label_path: NodePath
 @export var coins_label_path: NodePath
 @export var timing_bar_path: NodePath
+@export var target_indicator_path: NodePath
 
 var coins := 0
 var era := 0
@@ -38,8 +39,10 @@ var _speed_label: Label
 var _coins_label: Label
 var _timing_bar: ProgressBar
 var _timing_cursor: ColorRect
+var _indicator: TargetIndicator
 var _closest_target_dist := INF
 var _run_active := false
+var _dist_timer := 0.0
 
 
 func _ready() -> void:
@@ -52,6 +55,7 @@ func _ready() -> void:
 	_speed_label = get_node_or_null(speed_label_path) as Label
 	_coins_label = get_node_or_null(coins_label_path) as Label
 	_timing_bar = get_node_or_null(timing_bar_path) as ProgressBar
+	_indicator = get_node_or_null(target_indicator_path) as TargetIndicator
 	if _timing_bar != null:
 		_timing_cursor = _timing_bar.get_node_or_null("Cursor") as ColorRect
 	load_game()
@@ -82,6 +86,8 @@ func start_run() -> void:
 	var spawn := get_tree().get_first_node_in_group("launcher_spawn") as Node3D
 	_player.reset_for_run(spawn.global_transform if spawn != null else Transform3D.IDENTITY)
 	_launch.setup_run(era)
+	if _indicator != null:
+		_indicator.set_target(get_tree().get_first_node_in_group("target_primary") as Node3D)
 
 
 func buy_upgrade(id: String) -> bool:
@@ -102,9 +108,14 @@ func upgrade_cost(id: String) -> int:
 	return UPGRADE_BASE_COST * int(pow(int(upgrades[id]) + 1, 2))
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if not _run_active or _player == null or not _player.alive:
 		return
+	# Оптимизация: замер дистанции до целей 5 раз/с вместо каждого кадра
+	_dist_timer -= delta
+	if _dist_timer > 0.0:
+		return
+	_dist_timer = 0.2
 	for t in get_tree().get_nodes_in_group("targets"):
 		var target := t as Node3D
 		if target == null:

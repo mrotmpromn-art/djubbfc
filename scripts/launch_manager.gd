@@ -20,6 +20,7 @@ const TARGET_SCENES: Array[String] = [
 	"res://assets/prefabs/targets/target_tank.tscn",
 	"res://assets/prefabs/targets/target_cruiser.tscn",
 ]
+const MARKER_SCRIPT := preload("res://scripts/target_marker.gd")
 const CAPTURE_RADIUS := 60.0
 const CAPTURE_MIN_Y := 25.0
 const LOCK_DPS := 14.0
@@ -41,6 +42,7 @@ var launch_boost: float = 1.0
 var _bar_value := 0.0
 var _zones: Array[Area3D] = []
 var _spawned: Array[Node] = []
+var _sam_timer := 0.0
 
 
 func setup_run(era_index: int) -> void:
@@ -63,7 +65,11 @@ func _process(delta: float) -> void:
 		bar_value_changed.emit(_bar_value)
 		if Input.is_action_just_pressed("launch_fire"):
 			_evaluate_launch()
-	_update_sam_locks(delta)
+	# Оптимизация: проверка зон ПВО не каждый кадр, а 10 раз/с
+	_sam_timer -= delta
+	if _sam_timer <= 0.0:
+		_sam_timer = 0.1
+		_update_sam_locks(0.1)
 
 
 func _evaluate_launch() -> void:
@@ -103,18 +109,28 @@ func _spawn_launcher(era_index: int) -> void:
 
 
 func _spawn_targets() -> void:
-	var scene_path := TARGET_SCENES[randi() % TARGET_SCENES.size()]
-	if not ResourceLoader.exists(scene_path):
-		push_error("Префаб цели не найден: %s" % scene_path)
-		return
-	var scene := load(scene_path) as PackedScene
-	var target := scene.instantiate() as Node3D
-	target.add_to_group("targets")
-	add_child(target)
-	var spawn := get_node_or_null(target_spawn_path) as Node3D
-	if spawn != null:
-		target.global_transform = spawn.global_transform
-	_spawned.append(target)
+	# Главная цель + ложные цели-обманки рядом; на главной — маячок
+	var pool := TARGET_SCENES.duplicate()
+	pool.shuffle()
+	var count := mini(pool.size(), 3)
+	for i in range(count):
+		var scene_path: String = pool[i]
+		if not ResourceLoader.exists(scene_path):
+			push_error("Префаб цели не найден: %s" % scene_path)
+			continue
+		var scene := load(scene_path) as PackedScene
+		var target := scene.instantiate() as Node3D
+		target.add_to_group("targets")
+		add_child(target)
+		var spawn := get_node_or_null(target_spawn_path) as Node3D
+		if spawn != null:
+			var offset := Vector3.ZERO if i == 0 else Vector3(randf_range(-90.0, 90.0), 0, randf_range(-90.0, 90.0))
+			target.global_transform = spawn.global_transform.translated_local(offset)
+		if i == 0:
+			target.add_to_group("target_primary")
+			var marker := MARKER_SCRIPT.new() as Node3D
+			target.add_child(marker)
+		_spawned.append(target)
 
 
 func _spawn_sam_defenses() -> void:

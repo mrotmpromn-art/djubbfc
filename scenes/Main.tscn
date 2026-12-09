@@ -1,9 +1,10 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/missile_pc_controller.gd" id="1_ctrl"]
 [ext_resource type="Script" path="res://scripts/pc_chase_camera.gd" id="2_cam"]
 [ext_resource type="Script" path="res://scripts/launch_manager.gd" id="3_launch"]
 [ext_resource type="Script" path="res://scripts/game_manager.gd" id="4_gm"]
+[ext_resource type="Script" path="res://scripts/target_indicator.gd" id="5_ind"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.25, 0.46, 0.78, 1)
@@ -19,12 +20,12 @@ background_mode = 2
 sky = SubResource("sky")
 tonemap_mode = 3
 ss_reflections_enabled = true
-ssr_max_steps = 128
+ssr_max_steps = 64
 ssr_depth_tolerance = 0.4
 ssao_enabled = true
 sdfgi_enabled = true
-sdfgi_cascades = 6
-sdfgi_density = 0.5
+sdfgi_cascades = 4
+sdfgi_density = 0.4
 sdfgi_use_occlusion = true
 sdfgi_read_sky_light = true
 glow_enabled = true
@@ -40,8 +41,6 @@ adjustment_saturation = 1.1
 
 [sub_resource type="PlaneMesh" id="ocean_mesh"]
 size = Vector2(6000, 6000)
-subdivide_width = 100
-subdivide_depth = 100
 
 [sub_resource type="StandardMaterial3D" id="ocean_mat"]
 albedo_color = Color(0.04, 0.18, 0.3, 1)
@@ -57,7 +56,8 @@ environment = SubResource("env")
 rotation = Vector3(-0.85, 0.5, 0)
 light_energy = 1.4
 shadow_enabled = true
-directional_shadow_max_distance = 500.0
+directional_shadow_mode = 1
+directional_shadow_max_distance = 300.0
 
 [node name="Ocean" type="MeshInstance3D" parent="."]
 mesh = SubResource("ocean_mesh")
@@ -94,6 +94,7 @@ sam_spawn_points = Array[NodePath]([NodePath("../SamSpawn1"), NodePath("../SamSp
 
 [node name="GameManager" type="Node" parent="."]
 script = ExtResource("4_gm")
+target_indicator_path = NodePath("../UI/HUD/TargetIndicator")
 player_path = NodePath("../Player")
 launch_manager_path = NodePath("../LaunchManager")
 camera_path = NodePath("../ChaseCamera")
@@ -134,6 +135,26 @@ offset_top = 80.0
 offset_right = 300.0
 offset_bottom = 104.0
 text = "0"
+
+[node name="TargetIndicator" type="Control" parent="UI/HUD"]
+layout_mode = 1
+visible = false
+mouse_filter = 2
+script = ExtResource("5_ind")
+camera_path = NodePath("../../ChaseCamera")
+
+[node name="Arrow" type="Polygon2D" parent="UI/HUD/TargetIndicator"]
+color = Color(1, 0.25, 0.2, 1)
+polygon = PackedVector2Array(0, -22, 14, 10, 0, 2, -14, 10)
+
+[node name="DistanceLabel" type="Label" parent="UI/HUD/TargetIndicator"]
+layout_mode = 0
+offset_left = -60.0
+offset_top = 14.0
+offset_right = 60.0
+offset_bottom = 38.0
+horizontal_alignment = 1
+text = "0 м"
 
 [node name="TimingBar" type="ProgressBar" parent="UI/HUD"]
 layout_mode = 1

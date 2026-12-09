@@ -231,7 +231,7 @@ func _setup_exhaust_fx() -> void:
 func _make_smoke() -> GPUParticles3D:
 	if ResourceLoader.exists(SMOKE_FX):
 		return (load(SMOKE_FX) as PackedScene).instantiate() as GPUParticles3D
-	var p := _base_particles(1.4, 140)
+	var p := _base_particles(1.2, 90)
 	var mat := ParticleProcessMaterial.new()
 	mat.direction = Vector3(0, 0, 1)
 	mat.spread = 7.0
@@ -254,7 +254,7 @@ func _make_smoke() -> GPUParticles3D:
 func _make_fire() -> GPUParticles3D:
 	if ResourceLoader.exists(FIRE_FX):
 		return (load(FIRE_FX) as PackedScene).instantiate() as GPUParticles3D
-	var p := _base_particles(0.35, 90)
+	var p := _base_particles(0.35, 60)
 	var mat := ParticleProcessMaterial.new()
 	mat.direction = Vector3(0, 0, 1)
 	mat.spread = 3.0
@@ -273,6 +273,8 @@ func _base_particles(lifetime: float, amount: int) -> GPUParticles3D:
 	p.amount = amount
 	p.lifetime = lifetime
 	p.local_coords = false
+	p.fixed_fps = 30
+	p.interpolate = true
 	return p
 
 
