@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2qv20"]
+albedo_color = Color(0.45, 0.49, 0.54, 1)
+metallic = 0.6
+roughness = 0.35
+
+[sub_resource type="PrismMesh" id="PrismMesh_57s48"]
+size = Vector3(5.5, 22, 3.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bcymb"]
+size = Vector3(3.2, 3.2, 5.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_60osr"]
+albedo_color = Color(0.28, 0.31, 0.35, 1)
+metallic = 0.5
+roughness = 0.5
+
+[sub_resource type="BoxMesh" id="BoxMesh_hnco1"]
+size = Vector3(2.4, 0.4, 3)
+
+[node name="WarshipLauncher" type="Node3D" unique_id=770780285]
+
+[node name="@MeshInstance3D@31" type="MeshInstance3D" parent="." unique_id=1531083640]
+transform = Transform3D(-1, 8.742278e-08, 0, 3.821371e-15, 4.371139e-08, 1, 8.742278e-08, 1, -4.371139e-08, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_2qv20")
+mesh = SubResource("PrismMesh_57s48")
+
+[node name="@MeshInstance3D@32" type="MeshInstance3D" parent="." unique_id=1556279332]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 1.5)
+material_override = SubResource("StandardMaterial3D_2qv20")
+mesh = SubResource("BoxMesh_bcymb")
+
+[node name="@MeshInstance3D@33" type="MeshInstance3D" parent="." unique_id=1725749229]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.85, -4.5)
+material_override = SubResource("StandardMaterial3D_60osr")
+mesh = SubResource("BoxMesh_hnco1")
+
+[node name="LaunchPoint" type="Marker3D" parent="." unique_id=112030543]
+transform = Transform3D(1, 0, 0, 0, 0.1391731, -0.99026805, 0, 0.99026805, 0.1391731, 0, 3.2, -4.5)

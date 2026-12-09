@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_a2mkm"]
+albedo_color = Color(0.28, 0.36, 0.24, 1)
+metallic = 0.4
+roughness = 0.55
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_wy5g2"]
+top_radius = 1.6
+bottom_radius = 2.0
+height = 0.8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_qchre"]
+top_radius = 0.32
+bottom_radius = 0.32
+height = 3.4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_emjbd"]
+top_radius = 0.32
+bottom_radius = 0.32
+height = 3.4
+
+[node name="SamDefense" type="Node3D" unique_id=73680489]
+
+[node name="@MeshInstance3D@37" type="MeshInstance3D" parent="." unique_id=83419498]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+material_override = SubResource("StandardMaterial3D_a2mkm")
+mesh = SubResource("CylinderMesh_wy5g2")
+
+[node name="Turret" type="Node3D" parent="." unique_id=1519708434]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+
+[node name="@MeshInstance3D@38" type="MeshInstance3D" parent="Turret" unique_id=14544878]
+transform = Transform3D(1, 0, 0, 0, 0.70710677, -0.70710677, 0, 0.70710677, 0.70710677, -0.9, 0.8, 0)
+material_override = SubResource("StandardMaterial3D_a2mkm")
+mesh = SubResource("CylinderMesh_qchre")
+
+[node name="@MeshInstance3D@39" type="MeshInstance3D" parent="Turret" unique_id=1718241470]
+transform = Transform3D(1, 0, 0, 0, 0.70710677, -0.70710677, 0, 0.70710677, 0.70710677, 0.9, 0.8, 0)
+material_override = SubResource("StandardMaterial3D_a2mkm")
+mesh = SubResource("CylinderMesh_emjbd")
