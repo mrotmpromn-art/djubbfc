@@ -19,10 +19,14 @@ tools/
 
 ## Настройка проекта (один раз)
 
-1. Откройте проект в Godot 4.7 (Forward+).
-2. Добавьте `tools/generate_prefabs.gd` как скрипт EditorScript и запустите:
-   **Файл → Запустить (Ctrl + Shift + X)** — создастся `res://assets/prefabs/` с 11 префабами.
-3. Настройте Input Map (Project Settings → Input Map):
+1. Откройте папку в Godot 4.7 (Forward+) — `project.godot` уже настроен, Input Map вшит.
+2. Все 11 префабов уже сгенерированы и лежат в `assets/prefabs/` — отдельно запускать
+   генератор не нужно. Пересоздать их можно двумя способами:
+   - в редакторе: подключить `tools/generate_prefabs.gd` в Script Editor и нажать
+     **Ctrl + Shift + X**;
+   - из консоли: `godot --headless --path . -s tools/build_prefabs_headless.gd`
+     (общий код построителя — `tools/prefab_builder.gd`).
+3. Нажмите **F5** — игра стартует с `scenes/Main.tscn`.
 
 | Действие     | Клавиши                          |
 |--------------|----------------------------------|

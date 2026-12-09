@@ -63,7 +63,7 @@ directional_shadow_max_distance = 500.0
 mesh = SubResource("ocean_mesh")
 material_override = SubResource("ocean_mat")
 
-[node name="LauncherSpawn" type="Marker3D" parent="."]
+[node name="LauncherSpawn" type="Marker3D" parent="." groups=["launcher_spawn"]]
 
 [node name="SamSpawn1" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -350)
@@ -90,7 +90,7 @@ script = ExtResource("3_launch")
 player_path = NodePath("../Player")
 launcher_spawn_path = NodePath("../LauncherSpawn")
 target_spawn_path = NodePath("../TargetSpawn")
-sam_spawn_points = Array[Node3D]([NodePath("../SamSpawn1"), NodePath("../SamSpawn2")])
+sam_spawn_points = Array[NodePath]([NodePath("../SamSpawn1"), NodePath("../SamSpawn2")])
 
 [node name="GameManager" type="Node" parent="."]
 script = ExtResource("4_gm")

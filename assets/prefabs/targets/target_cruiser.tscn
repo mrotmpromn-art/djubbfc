@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ltnyr"]
+albedo_color = Color(0.45, 0.49, 0.54, 1)
+metallic = 0.6
+roughness = 0.35
+
+[sub_resource type="PrismMesh" id="PrismMesh_wqm18"]
+size = Vector3(5.5, 22, 3.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2yk3c"]
+size = Vector3(3.2, 3.2, 5.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_61bg1"]
+albedo_color = Color(0.28, 0.31, 0.35, 1)
+metallic = 0.5
+roughness = 0.5
+
+[sub_resource type="BoxMesh" id="BoxMesh_cot3j"]
+size = Vector3(2.4, 0.4, 3)
+
+[node name="TargetCruiser" type="Node3D" unique_id=1172287400]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, 0)
+
+[node name="@MeshInstance3D@45" type="MeshInstance3D" parent="." unique_id=1823278681]
+transform = Transform3D(-1, 8.742278e-08, 0, 3.821371e-15, 4.371139e-08, 1, 8.742278e-08, 1, -4.371139e-08, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_ltnyr")
+mesh = SubResource("PrismMesh_wqm18")
+
+[node name="@MeshInstance3D@46" type="MeshInstance3D" parent="." unique_id=890437191]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 1.5)
+material_override = SubResource("StandardMaterial3D_ltnyr")
+mesh = SubResource("BoxMesh_2yk3c")
+
+[node name="@MeshInstance3D@47" type="MeshInstance3D" parent="." unique_id=904093517]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.85, -4.5)
+material_override = SubResource("StandardMaterial3D_61bg1")
+mesh = SubResource("BoxMesh_cot3j")
+
+[node name="LaunchPoint" type="Marker3D" parent="." unique_id=864194503]
+transform = Transform3D(1, 0, 0, 0, 0.1391731, -0.99026805, 0, 0.99026805, 0.1391731, 0, 3.2, -4.5)

@@ -29,7 +29,7 @@ enum Phase { IDLE, TIMING, FLYING }
 @export var player_path: NodePath
 @export var launcher_spawn_path: NodePath
 @export var target_spawn_path: NodePath
-@export var sam_spawn_points: Array[Node3D] = []
+@export var sam_spawn_points: Array[NodePath] = []
 @export var bar_half_width: float = 0.09
 @export var perfect_half_width: float = 0.03
 @export var bar_speed: float = 1.4
@@ -89,7 +89,11 @@ func _update_sam_locks(delta: float) -> void:
 
 
 func _spawn_launcher(era_index: int) -> void:
-	var scene := load(LAUNCHER_BY_ERA[clampi(era_index, 0, 3)]) as PackedScene
+	var path := LAUNCHER_BY_ERA[clampi(era_index, 0, 3)]
+	if not ResourceLoader.exists(path):
+		push_error("Префаб пусковой установки не найден: %s" % path)
+		return
+	var scene := load(path) as PackedScene
 	var launcher := scene.instantiate() as Node3D
 	add_child(launcher)
 	var spawn := get_node_or_null(launcher_spawn_path) as Node3D
@@ -99,7 +103,11 @@ func _spawn_launcher(era_index: int) -> void:
 
 
 func _spawn_targets() -> void:
-	var scene := load(TARGET_SCENES[randi() % TARGET_SCENES.size()]) as PackedScene
+	var scene_path := TARGET_SCENES[randi() % TARGET_SCENES.size()]
+	if not ResourceLoader.exists(scene_path):
+		push_error("Префаб цели не найден: %s" % scene_path)
+		return
+	var scene := load(scene_path) as PackedScene
 	var target := scene.instantiate() as Node3D
 	target.add_to_group("targets")
 	add_child(target)
@@ -110,8 +118,12 @@ func _spawn_targets() -> void:
 
 
 func _spawn_sam_defenses() -> void:
+	if not ResourceLoader.exists(SAM_SCENE):
+		push_error("Префаб ПВО не найден: %s" % SAM_SCENE)
+		return
 	var scene := load(SAM_SCENE) as PackedScene
-	for point in sam_spawn_points:
+	for path in sam_spawn_points:
+		var point := get_node_or_null(path) as Node3D
 		if point == null:
 			continue
 		var sam := scene.instantiate() as Node3D

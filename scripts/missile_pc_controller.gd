@@ -74,7 +74,15 @@ func load_era(index: int) -> void:
 	era_index = clampi(index, 0, ERA_PREFABS.size() - 1)
 	if is_instance_valid(_visual):
 		_visual.queue_free()
-	var packed: PackedScene = load(ERA_PREFABS[era_index]) as PackedScene
+	_visual = null
+	_nozzle = null
+	var path := ERA_PREFABS[clampi(index, 0, ERA_PREFABS.size() - 1)]
+	if not ResourceLoader.exists(path):
+		push_error("Префаб ракеты не найден: %s — открой проект в редакторе Godot и запусти tools/generate_prefabs.gd (Ctrl+Shift+X)" % path)
+		return
+	var packed: PackedScene = load(path) as PackedScene
+	if packed == null:
+		return
 	_visual = packed.instantiate() as Node3D
 	add_child(_visual)
 	_nozzle = _visual.find_child("NozzlePoint", true, false) as Node3D
